@@ -177,7 +177,7 @@ jobs:
         uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
         with:
           distribution: zulu
-          java-version: 17
+          java-version: 21
 
       # The unreleased section of the changelog, before publishPlugin moves it under the version.
       - name: Collect the release notes
