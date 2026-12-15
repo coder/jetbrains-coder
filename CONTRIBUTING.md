@@ -131,7 +131,9 @@ stable and latest EAP.
 
 ## Plugin compatibility
 
-`./gradlew runPluginVerifier` can check the plugin compatibility against the specified Gateway. The integration with Github Actions is commented until [this gradle intellij plugin issue](https://github.com/JetBrains/gradle-intellij-plugin/issues/1027) is fixed.
+Run `./gradlew verifyPlugin` to check the packaged plugin against the Gateway
+versions in `verifyVersions`. Gradle writes the reports
+to `build/reports/pluginVerifier`.
 
 ## Releasing
 
