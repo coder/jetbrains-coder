@@ -1,6 +1,7 @@
 import org.jetbrains.changelog.Changelog
 import org.jetbrains.changelog.markdownToHTML
 import org.jetbrains.intellij.platform.gradle.IntelliJPlatformType
+import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
 
 fun properties(key: String) = project.findProperty(key).toString()
 
@@ -10,25 +11,28 @@ plugins {
     // Groovy support
     id("groovy")
     // Kotlin support
-    id("org.jetbrains.kotlin.jvm") version "1.9.23"
+    id("org.jetbrains.kotlin.jvm") version "2.4.21"
     // Gradle IntelliJ Platform Plugin
-    id("org.jetbrains.intellij.platform") version "2.6.0"
+    id("org.jetbrains.intellij.platform") version "2.20.1"
     // Gradle Changelog Plugin
-    id("org.jetbrains.changelog") version "2.2.1"
+    id("org.jetbrains.changelog") version "2.5.0"
     // Gradle Qodana Plugin
-    id("org.jetbrains.qodana") version "0.1.13"
+    id("org.jetbrains.qodana") version "2026.3.2"
     // Gradle Kover Plugin
-    id("org.jetbrains.kotlinx.kover") version "0.9.1"
+    id("org.jetbrains.kotlinx.kover") version "0.9.11"
     // Generate Moshi adapters.
-    id("com.google.devtools.ksp") version "1.9.23-1.0.20"
+    id("com.google.devtools.ksp") version "2.3.15"
 }
 
 group = providers.gradleProperty("pluginGroup").get()
 version = providers.gradleProperty("pluginVersion").get()
 
-// Set the JVM language level used to build the project.
 kotlin {
-    jvmToolchain(17)
+    jvmToolchain(21)
+    compilerOptions {
+        // Gateway and IntelliJ IDEA 243 bundle Kotlin 2.0.21.
+        languageVersion.set(KotlinVersion.KOTLIN_2_0)
+    }
 }
 
 // Configure project's dependencies
@@ -61,7 +65,6 @@ dependencies {
     // required by IntelliJ test framework
     testImplementation("junit:junit:4.13.2")
 
-
     // IntelliJ Platform Gradle Plugin Dependencies Extension - read more: https://plugins.jetbrains.com/docs/intellij/tools-intellij-platform-gradle-plugin-dependencies-extension.html
     intellijPlatform {
         gateway(providers.gradleProperty("platformVersion"))
@@ -76,7 +79,6 @@ dependencies {
     }
 }
 
-// Configure Gradle IntelliJ Plugin - read more: https://github.com/JetBrains/gradle-intellij-plugin
 intellijPlatform {
     buildSearchableOptions = false
     instrumentCode = true
@@ -120,7 +122,7 @@ intellijPlatform {
     pluginVerification {
         ides {
             providers.gradleProperty("verifyVersions").get().split(',').map(String::trim).forEach { version ->
-                ide(IntelliJPlatformType.Gateway, version)
+                create(IntelliJPlatformType.Gateway, version)
             }
         }
     }
@@ -152,15 +154,18 @@ kover {
     }
 }
 
-// Configure Gradle Qodana Plugin - read more: https://github.com/JetBrains/gradle-qodana-plugin
 qodana {
     cachePath.set(projectDir.resolve(".qodana").canonicalPath)
-    reportPath.set(projectDir.resolve("build/reports/inspections").canonicalPath)
-    saveReport.set(true)
-    showReport.set(System.getenv("QODANA_SHOW_REPORT")?.toBoolean() ?: false)
+    resultsPath.set(layout.buildDirectory.dir("reports/inspections").map { it.asFile.canonicalPath })
 }
 
 tasks {
+    qodanaScan {
+        if (providers.environmentVariable("QODANA_SHOW_REPORT").orNull.toBoolean()) {
+            arguments.add("--show-report")
+        }
+    }
+
     buildPlugin {
         archiveBaseName = providers.gradleProperty("artifactName").get()
         exclude { "coroutines" in it.name }
