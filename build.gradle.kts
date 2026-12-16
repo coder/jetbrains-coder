@@ -1,5 +1,6 @@
 import org.jetbrains.changelog.Changelog
 import org.jetbrains.changelog.markdownToHTML
+import org.jetbrains.intellij.platform.gradle.Constants.Configurations.Attributes.extracted
 import org.jetbrains.intellij.platform.gradle.IntelliJPlatformType
 import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
 
@@ -44,6 +45,31 @@ repositories {
     }
 }
 
+/**
+ * Selects the Gateway distribution for the current operating system.
+ *
+ * On Windows, [the plugin looks for a `windowsZip` entry](https://github.com/JetBrains/intellij-platform-gradle-plugin/blob/2.20.1/src/main/kotlin/org/jetbrains/intellij/platform/gradle/models/ProductRelease.kt#L59-L93)
+ * in JetBrains' release metadata. Gateway 2024.3.6 and 2025.1 lack that entry,
+ * although JetBrains still hosts both ZIPs.
+ *
+ * TODO: Remove this workaround once all supported Gateway versions list windowsZip.
+ */
+fun resolveGatewayDistribution(
+    version: String,
+    local: (Provider<File>) -> Unit,
+    gateway: (String) -> Unit,
+) {
+    if (!System.getProperty("os.name").startsWith("Windows")) {
+        gateway(version)
+        return
+    }
+
+    val zip = dependencies.create("${IntelliJPlatformType.Gateway.installer}:$version:win@zip")
+    val archive = configurations.detachedConfiguration(zip)
+    archive.attributes.attribute(extracted, true)
+    local(archive.elements.map { it.single().asFile })
+}
+
 dependencies {
     implementation(platform("com.squareup.okhttp3:okhttp-bom:5.5.1"))
     implementation("com.squareup.okhttp3:okhttp")
@@ -67,7 +93,7 @@ dependencies {
 
     // IntelliJ Platform Gradle Plugin Dependencies Extension - read more: https://plugins.jetbrains.com/docs/intellij/tools-intellij-platform-gradle-plugin-dependencies-extension.html
     intellijPlatform {
-        gateway(providers.gradleProperty("platformVersion"))
+        resolveGatewayDistribution(providers.gradleProperty("platformVersion").get(), ::local, ::gateway)
 
         // Plugin Dependencies. Uses `platformBundledPlugins` property from the gradle.properties file for bundled IntelliJ Platform plugins.
         bundledPlugins(providers.gradleProperty("platformBundledPlugins").map { it.split(',') })
@@ -122,7 +148,7 @@ intellijPlatform {
     pluginVerification {
         ides {
             providers.gradleProperty("verifyVersions").get().split(',').map(String::trim).forEach { version ->
-                create(IntelliJPlatformType.Gateway, version)
+                resolveGatewayDistribution(version, ::local) { create(IntelliJPlatformType.Gateway, it) }
             }
         }
     }
