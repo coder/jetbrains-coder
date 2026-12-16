@@ -109,9 +109,13 @@ jobs:
 #          name: pluginVerifier-result
 #          path: ${{ github.workspace }}/build/reports/pluginVerifier
 
-      # Run Qodana inspections
+      # Run Qodana on the runner to reuse the build's JDK and Gradle cache.
       - name: Qodana - Code Inspection
-        uses: JetBrains/qodana-action@a040a784cc28cb9cabdf884c4e8c32d0aa3fcdb3 # v2023.3.2
+        uses: JetBrains/qodana-action@ebc36052f1e11cb3d0c02c2de950d70d538d9e30 # v2026.3.2
+        with:
+          # Check the whole project even when a PR only changes dependencies.
+          pr-mode: false
+          args: --linter qodana-jvm-community --within-docker=false --save-report=false
 
       # Prepare plugin archive content for creating artifact
       - name: Prepare Plugin Artifact
