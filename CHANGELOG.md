@@ -4,6 +4,10 @@
 
 ## Unreleased
 
+### Fixed
+
+- Fix compatibility with JetBrains Gateway and IntelliJ IDEA 2026.3.
+
 ## 2.24.0 - 2026-11-20
 
 ### Added
