@@ -1,8 +1,8 @@
 package com.coder.gateway.views
 
+import com.coder.gateway.CoderGatewayBundle
 import com.intellij.icons.AllIcons
 import com.intellij.ide.BrowserUtil
-import com.intellij.ide.IdeBundle
 import com.intellij.openapi.actionSystem.ActionManager
 import com.intellij.openapi.actionSystem.AnActionEvent
 import com.intellij.openapi.actionSystem.DefaultActionGroup
@@ -58,7 +58,7 @@ class LazyBrowserLink(
 
 private class CopyLinkAction(val url: String) :
     DumbAwareAction(
-        IdeBundle.messagePointer("action.text.copy.link.address"),
+        CoderGatewayBundle.getLazyMessage("gateway.connector.view.link.copy.address"),
         AllIcons.Actions.Copy,
     ) {
     override fun actionPerformed(event: AnActionEvent) {
@@ -68,7 +68,7 @@ private class CopyLinkAction(val url: String) :
 
 private class OpenLinkInBrowser(val url: String) :
     DumbAwareAction(
-        IdeBundle.messagePointer("action.text.open.link.in.browser"),
+        CoderGatewayBundle.getLazyMessage("gateway.connector.view.link.open.in.browser"),
         AllIcons.Nodes.PpWeb,
     ) {
     override fun actionPerformed(event: AnActionEvent) {
