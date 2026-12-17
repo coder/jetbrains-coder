@@ -57,6 +57,10 @@ jobs:
       # Check out current repository
       - name: Fetch Sources
         uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8 # v6.0.1
+        with:
+          # Qodana compares the PR head with the merge base of the two branches.
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
 
       - name: Setup Java
         uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
@@ -113,8 +117,7 @@ jobs:
       - name: Qodana - Code Inspection
         uses: JetBrains/qodana-action@ebc36052f1e11cb3d0c02c2de950d70d538d9e30 # v2026.3.2
         with:
-          # Check the whole project even when a PR only changes dependencies.
-          pr-mode: false
+          pr-mode: ${{ github.event_name == 'pull_request' }}
           args: --linter qodana-jvm-community --within-docker=false --save-report=false
 
       # Prepare plugin archive content for creating artifact
