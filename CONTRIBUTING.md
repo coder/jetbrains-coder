@@ -132,8 +132,11 @@ stable and latest EAP.
 ## Plugin compatibility
 
 Run `./gradlew verifyPlugin` to check the packaged plugin against the Gateway
-versions in `verifyVersions`. Gradle writes the reports
-to `build/reports/pluginVerifier`.
+versions in `verifyVersions` and the IntelliJ IDEA version in `platformVersion`.
+Gradle writes the reports to `build/reports/pluginVerifier`.
+
+To check a different IDEA version without changing the build target, set
+`verifyIdeaVersion`. For example, run `./gradlew verifyPlugin -PverifyIdeaVersion=2026.3`.
 
 ## Releasing
 

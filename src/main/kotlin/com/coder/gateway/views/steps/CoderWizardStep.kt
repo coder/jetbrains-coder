@@ -1,7 +1,7 @@
 package com.coder.gateway.views.steps
 
+import com.coder.gateway.CoderGatewayBundle
 import com.coder.gateway.util.withoutNull
-import com.intellij.ide.IdeBundle
 import com.intellij.openapi.Disposable
 import com.intellij.openapi.wm.impl.welcomeScreen.WelcomeScreenUIManager
 import com.intellij.ui.dsl.builder.AlignX
@@ -28,7 +28,7 @@ sealed class CoderWizardStep<T>(
             row {
                 label("").resizableColumn().align(AlignX.FILL).gap(RightGap.SMALL)
                 previousButton =
-                    button(IdeBundle.message("button.back")) { previous() }
+                    button(CoderGatewayBundle.message("gateway.connector.view.wizard.back")) { previous() }
                         .align(AlignX.RIGHT).gap(RightGap.SMALL)
                         .applyToComponent { background = WelcomeScreenUIManager.getMainAssociatedComponentBackground() }.component
                 nextButton =

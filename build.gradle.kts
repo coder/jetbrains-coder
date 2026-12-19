@@ -150,6 +150,8 @@ intellijPlatform {
             providers.gradleProperty("verifyVersions").get().split(',').map(String::trim).forEach { version ->
                 resolveGatewayDistribution(version, ::local) { create(IntelliJPlatformType.Gateway, it) }
             }
+            val ideaVersion = providers.gradleProperty("verifyIdeaVersion").orElse(providers.gradleProperty("platformVersion"))
+            create(IntelliJPlatformType.IntellijIdea, ideaVersion)
         }
     }
 

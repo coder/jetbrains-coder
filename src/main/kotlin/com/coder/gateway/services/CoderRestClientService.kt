@@ -2,9 +2,8 @@ package com.coder.gateway.services
 
 import com.coder.gateway.sdk.CoderRestClient
 import com.coder.gateway.sdk.ProxyValues
-import com.intellij.ide.plugins.PluginManagerCore
+import com.intellij.ide.plugins.cl.PluginAwareClassLoader
 import com.intellij.openapi.components.service
-import com.intellij.openapi.extensions.PluginId
 import com.intellij.util.net.HttpConfigurable
 import okhttp3.OkHttpClient
 import java.net.URL
@@ -24,6 +23,7 @@ class CoderRestClientService(url: URL, token: String?, httpClient: OkHttpClient?
             HttpConfigurable.getInstance().PROXY_AUTHENTICATION,
             HttpConfigurable.getInstance().onlyBySettingsSelector,
         ),
-        PluginManagerCore.getPlugin(PluginId.getId("com.coder.gateway"))!!.version,
+        (CoderRestClientService::class.java.classLoader as? PluginAwareClassLoader)
+            ?.pluginDescriptor?.version ?: "development",
         httpClient,
     )
