@@ -13,6 +13,8 @@
 
 ## Gradle
 .gradle
+.intellijPlatform/
+.kotlin/
 build
 jvm/
 

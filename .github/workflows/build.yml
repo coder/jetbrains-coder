@@ -28,7 +28,7 @@ jobs:
       - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
         with:
           distribution: zulu
-          java-version: 17
+          java-version: 21
           cache: gradle
 
       - uses: gradle/actions/wrapper-validation@d9c87d481d55275bb5441eef3fe0e46805f9ef70 # v3.5.0
@@ -57,13 +57,16 @@ jobs:
       # Check out current repository
       - name: Fetch Sources
         uses: actions/checkout@8e8c483db84b4bee98b60c0593521ed34d9990e8 # v6.0.1
+        with:
+          # Qodana compares the PR head with the merge base of the two branches.
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
 
-      # Setup Java 11 environment for the next steps
       - name: Setup Java
         uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5.7.0
         with:
           distribution: zulu
-          java-version: 17
+          java-version: 21
           cache: gradle
 
       # Set environment variables
@@ -110,9 +113,12 @@ jobs:
 #          name: pluginVerifier-result
 #          path: ${{ github.workspace }}/build/reports/pluginVerifier
 
-      # Run Qodana inspections
+      # Run Qodana on the runner to reuse the build's JDK and Gradle cache.
       - name: Qodana - Code Inspection
-        uses: JetBrains/qodana-action@a040a784cc28cb9cabdf884c4e8c32d0aa3fcdb3 # v2023.3.2
+        uses: JetBrains/qodana-action@ebc36052f1e11cb3d0c02c2de950d70d538d9e30 # v2026.3.2
+        with:
+          pr-mode: ${{ github.event_name == 'pull_request' }}
+          args: --linter qodana-jvm-community --within-docker=false --save-report=false
 
       # Prepare plugin archive content for creating artifact
       - name: Prepare Plugin Artifact
