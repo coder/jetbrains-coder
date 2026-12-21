@@ -31,7 +31,7 @@ jobs:
           java-version: 21
           cache: gradle
 
-      - uses: gradle/actions/wrapper-validation@d9c87d481d55275bb5441eef3fe0e46805f9ef70 # v3.5.0
+      - uses: gradle/actions/wrapper-validation@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
 
       # Run tests
       - run: ./gradlew test --info
