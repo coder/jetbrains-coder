@@ -4,6 +4,10 @@
 
 ## Unreleased
 
+### Fixed
+
+- Close the connection progress dialog quietly when the IDE picker is canceled.
+
 ## 2.25.0 - 2026-12-19
 
 ### Fixed
