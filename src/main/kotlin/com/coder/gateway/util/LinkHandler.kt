@@ -15,6 +15,7 @@ import com.coder.gateway.settings.Source
 import okhttp3.OkHttpClient
 import java.net.HttpURLConnection
 import java.net.URL
+import kotlin.coroutines.cancellation.CancellationException
 
 open class LinkHandler(
     private val settings: CoderSettings,
@@ -27,6 +28,7 @@ open class LinkHandler(
      *
      * Throw if required arguments are not supplied or the workspace is not in a
      * connectable state.
+     * Throw [CancellationException] if the user dismisses the IDE picker.
      */
     suspend fun handle(
         parameters: Map<String, String>,
@@ -150,7 +152,7 @@ open class LinkHandler(
 
         return if (openDialog) {
             askIDE(agent, workspace, cli, client, workspaces, parameters.folder())
-                ?: throw MissingArgumentException("IDE selection aborted; unable to connect")
+                ?: throw CancellationException("IDE selection canceled")
         } else {
             // Check that both the domain and the redirected domain are
             // allowlisted.  If not, check with the user whether to proceed.
