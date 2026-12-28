@@ -89,6 +89,7 @@ suspend fun ensureCLI(
             if (binPath.parent == dataDir || !settings.enableBinaryDirectoryFallback) {
                 throw e
             }
+            CoderCLIManager.logger.info("Access to $binPath was denied while downloading the Coder CLI. Trying the data directory at $dataDir.")
         }
     }
 
