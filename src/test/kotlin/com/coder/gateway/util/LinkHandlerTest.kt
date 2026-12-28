@@ -10,8 +10,26 @@ import kotlin.test.Test
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertNull
 
 internal class LinkHandlerTest {
+
+    @Test
+    fun `download link warning describes the checks that failed`() {
+        assertNull(downloadLinkWarning(allowlisted = true, https = true))
+        assertEquals(
+            "The download link is not using HTTPS",
+            downloadLinkWarning(allowlisted = true, https = false),
+        )
+        assertEquals(
+            "The download link is from a non-allowlisted URL",
+            downloadLinkWarning(allowlisted = false, https = true),
+        )
+        assertEquals(
+            "The download link is from a non-allowlisted URL and is not using HTTPS",
+            downloadLinkWarning(allowlisted = false, https = false),
+        )
+    }
 
     // Test data setup
     private companion object {
