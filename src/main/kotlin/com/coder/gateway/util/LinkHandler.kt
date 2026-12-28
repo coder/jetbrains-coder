@@ -239,18 +239,7 @@ open class LinkHandler(
             } catch (e: Exception) {
                 throw IllegalArgumentException("Unable to verify $url: $e")
             }
-        if (allowlisted && https) {
-            return
-        }
-
-        val comment =
-            if (allowlisted) {
-                "The download link is from a non-allowlisted URL"
-            } else if (https) {
-                "The download link is not using HTTPS"
-            } else {
-                "The download link is from a non-allowlisted URL and is not using HTTPS"
-            }
+        val comment = downloadLinkWarning(allowlisted, https) ?: return
 
         if (!dialogUi.confirm(
                 "Confirm download URL",
@@ -261,6 +250,14 @@ open class LinkHandler(
         }
     }
 }
+
+internal fun downloadLinkWarning(allowlisted: Boolean, https: Boolean): String? =
+    when {
+        allowlisted && https -> null
+        allowlisted -> "The download link is not using HTTPS"
+        https -> "The download link is from a non-allowlisted URL"
+        else -> "The download link is from a non-allowlisted URL and is not using HTTPS"
+    }
 
 /**
  * Return if the URL is allowlisted, https, and the URL and its final

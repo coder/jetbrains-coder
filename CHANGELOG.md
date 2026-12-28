@@ -4,6 +4,10 @@
 
 ## Unreleased
 
+### Fixed
+
+- Correct the IDE download warnings for links that fail the HTTPS or allowlist check.
+
 ## 2.25.0 - 2026-12-19
 
 ### Fixed
